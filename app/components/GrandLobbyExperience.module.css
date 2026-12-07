@@ -75,7 +75,8 @@
 
 @media (min-width: 701px) {
   .skylineSceneArea,
-  .solariumSceneArea {
+  .solariumSceneArea,
+  .loftSceneArea {
     /* Reserve space for the heading, directory, and fixed footer. */
     --scene-viewport-clearance: calc(8rem + var(--footer-h) + env(safe-area-inset-bottom));
   }
@@ -317,10 +318,6 @@
     gap: 0;
   }
 
-  .lobbyDirectory > :last-child {
-    grid-column: 1 / -1;
-  }
-
   .lobbyDirectory button,
   .lobbyDirectory a {
     width: 100%;
@@ -385,6 +382,26 @@
     font-size: 0.56rem;
     letter-spacing: 0.12em;
     white-space: nowrap;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) and (pointer: coarse) {
+  .lobbyDirectory {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.15rem;
+  }
+
+  .lobbyDirectory span {
+    display: none;
+  }
+
+  .lobbyDirectory button,
+  .lobbyDirectory a {
+    min-width: 0;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
   }
 }
 

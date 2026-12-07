@@ -100,6 +100,12 @@ export default function GrandLobbyExperience() {
             bounds: { left: 84, top: 27, width: 14, height: 43 },
             href: ROUTES.library,
           },
+          {
+            id: "upper-landing",
+            label: "Go Upstairs",
+            bounds: { left: 44, top: 35, width: 12, height: 17 },
+            href: ROUTES.loft,
+          },
         ]
       : [
           {
@@ -191,6 +197,8 @@ export default function GrandLobbyExperience() {
             <Link href={ROUTES.skylineLounge}>Skyline Lounge</Link>
             <span aria-hidden="true" />
             <Link href={ROUTES.solarium}>Solarium</Link>
+            <span aria-hidden="true" />
+            <Link href={ROUTES.loft}>Go Upstairs</Link>
             <span aria-hidden="true" />
             <button type="button" onClick={() => showView("exterior")}>
               Step Outside
