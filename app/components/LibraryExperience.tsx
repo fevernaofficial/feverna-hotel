@@ -116,20 +116,12 @@ export default function LibraryExperience() {
     <main className={styles.lobby}>
       <SceneBackdrop imageSrc={scene.src} />
 
-      <header
-        className={styles.heading}
-        aria-hidden={returnedBookOpen || undefined}
-        inert={returnedBookOpen || undefined}
-      >
+      <header className={styles.heading}>
         <p>Hotel Feverna</p>
         <h1>Library</h1>
       </header>
 
-      <div
-        className={styles.sceneArea}
-        aria-hidden={returnedBookOpen || undefined}
-        inert={returnedBookOpen || undefined}
-      >
+      <div className={styles.sceneArea}>
         <ArchitecturalScene
           sceneId={`library-${view}`}
           sceneLabel={scene.label}
@@ -147,8 +139,6 @@ export default function LibraryExperience() {
           view === "seated" ? styles.subduedDirectory : ""
         }`}
         aria-label="Library navigation"
-        aria-hidden={returnedBookOpen || undefined}
-        inert={returnedBookOpen || undefined}
       >
         {view === "room" ? (
           <>

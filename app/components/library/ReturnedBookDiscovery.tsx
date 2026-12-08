@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import styles from "./ReturnedBookDiscovery.module.css";
 
 type ReturnedBookDiscoveryProps = {
@@ -13,44 +13,52 @@ export default function ReturnedBookDiscovery({
   open,
   onDismiss,
 }: ReturnedBookDiscoveryProps) {
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
 
-    const frame = window.requestAnimationFrame(() => {
-      closeButtonRef.current?.focus({ preventScroll: true });
-    });
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
 
-    const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      event.stopPropagation();
-      onDismiss();
-    };
-
-    document.addEventListener("keydown", dismissOnEscape);
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      document.removeEventListener("keydown", dismissOnEscape);
-    };
-  }, [onDismiss, open]);
+    return () => dialog.close();
+  }, [open]);
 
   if (!open) return null;
 
+  function wrapDialogTab(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.key !== "Tab") return;
+
+    const controls = event.currentTarget.querySelectorAll<HTMLElement>("button, summary");
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  }
+
   return (
-    <div className={styles.overlay}>
+    <dialog
+      ref={dialogRef}
+      id="returned-book-discovery"
+      className={styles.overlay}
+      aria-modal="true"
+      aria-labelledby="returned-book-title"
+      aria-describedby="returned-book-description"
+      onCancel={(event) => {
+        event.preventDefault();
+        onDismiss();
+      }}
+      onKeyDown={wrapDialogTab}
+    >
       <div className={styles.veil} aria-hidden="true" />
 
-      <section
-        id="returned-book-discovery"
-        className={styles.panel}
-        role="dialog"
-        aria-modal="false"
-        aria-labelledby="returned-book-title"
-        aria-describedby="returned-book-description"
-      >
+      <section className={styles.panel}>
         <header className={styles.header}>
           <div>
             <p className={styles.eyebrow}>Library discovery</p>
@@ -60,7 +68,6 @@ export default function ReturnedBookDiscovery({
             </p>
           </div>
           <button
-            ref={closeButtonRef}
             type="button"
             className={styles.closeButton}
             onClick={onDismiss}
@@ -145,6 +152,6 @@ export default function ReturnedBookDiscovery({
           </aside>
         </div>
       </section>
-    </div>
+    </dialog>
   );
 }

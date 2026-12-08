@@ -1,12 +1,27 @@
 .overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  display: grid;
+  position: fixed;
+  inset: 0 0 calc(var(--footer-h) + env(safe-area-inset-bottom));
   min-width: 0;
   min-height: 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
   place-items: center;
+  margin: 0;
   padding: 0.75rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.overlay:modal {
+  display: grid;
+}
+
+.overlay::backdrop {
+  background: transparent;
 }
 
 .veil {
