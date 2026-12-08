@@ -16,6 +16,7 @@ import {
   type AtmosphereEvent,
   type HotelSoundStateEvent,
 } from "../lib/atmosphere";
+import { bindLoftAudio, getLoftAudio } from "../lib/loftAudio";
 
 const INTERIOR_VOLUME = 0.18;
 const AUDIO_URL = "/audio/breath.mp3";
@@ -41,6 +42,7 @@ function isTrustedUserActivation(event: Event) {
 export default function HotelAtmosphere() {
   const pathname = usePathname();
 
+  const loftAudioRef = useRef<HTMLAudioElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioBufferRef = useRef<AudioBuffer | null>(null);
   const audioDataPromiseRef = useRef<Promise<ArrayBuffer> | null>(null);
@@ -161,6 +163,11 @@ export default function HotelAtmosphere() {
 
     return Promise.resolve();
   }, []);
+
+  useEffect(() => {
+    const audio = loftAudioRef.current;
+    if (audio) return bindLoftAudio(audio, getAudioContext, unlockAudioContext);
+  }, [getAudioContext, unlockAudioContext]);
 
   const fadeTo = useCallback((target: number, seconds: number) => {
     const gain = gainRef.current;
@@ -407,6 +414,7 @@ export default function HotelAtmosphere() {
 
       if (detail.action === "setEnvironment") {
         environmentRef.current = detail.environment;
+        if (detail.environment === "exterior") getLoftAudio()?.cancelExitFade();
 
         if (!enabled) return;
 
@@ -431,6 +439,7 @@ export default function HotelAtmosphere() {
       }
 
       if (detail.action === "suppress") {
+        getLoftAudio()?.cancelExitFade();
         ambienceSuppressedRef.current = true;
         fadeTo(0, detail.seconds ?? 1.2);
         return;
@@ -503,6 +512,7 @@ export default function HotelAtmosphere() {
   // the same accessible Sound on/off control without owning another toggle.
   useEffect(() => {
     document.documentElement.dataset.fevernaSound = enabled ? "on" : "off";
+    getLoftAudio()?.syncMute();
     window.dispatchEvent(
       new CustomEvent<HotelSoundStateEvent>(HOTEL_SOUND_STATE_EVENT, {
         detail: { enabled },
@@ -530,6 +540,7 @@ export default function HotelAtmosphere() {
 
   return (
     <>
+      <audio ref={loftAudioRef} data-loft-audio preload="none" hidden />
       <button
         type="button"
         className="atmosphere-toggle"

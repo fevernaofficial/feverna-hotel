@@ -1,0 +1,153 @@
+.player {
+  position: absolute;
+  right: max(0.65rem, env(safe-area-inset-right));
+  bottom: 0.6rem;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100% - 1.3rem);
+  border: 1px solid rgba(222, 185, 123, 0.36);
+  border-radius: 0.45rem;
+  background: rgba(10, 7, 5, 0.94);
+  color: #f2dcb8;
+}
+
+.player[open] {
+  width: min(24rem, calc(100% - 1.3rem));
+}
+
+.toggle {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.69rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.toggle::-webkit-details-marker {
+  display: none;
+}
+
+.toggle::before {
+  content: "+";
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+}
+
+.player[open] > .toggle::before {
+  content: "\2212";
+}
+
+.indicator {
+  color: #ccab78;
+  font-family: Arial, sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.panel {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.2rem 0.7rem 0.6rem;
+}
+
+.label {
+  color: #ccab78;
+  font-size: 0.68rem;
+}
+
+.selection,
+.actions button {
+  min-height: 2.75rem;
+  min-width: 0;
+  border: 1px solid rgba(222, 185, 123, 0.3);
+  border-radius: 0.3rem;
+  background: #241b14;
+  color: inherit;
+  font-size: 0.75rem;
+}
+
+.selection {
+  width: 100%;
+  padding: 0.25rem 0.45rem;
+  color-scheme: dark;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.actions button {
+  padding: 0.24rem 0.15rem;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.actions button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.toggle:focus-visible,
+.selection:focus-visible,
+.actions button:focus-visible {
+  outline: 2px solid #f4d39a;
+  outline-offset: -2px;
+}
+
+.status {
+  margin: 0.1rem 0 0;
+  color: #ccab78;
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.status span {
+  color: #f2dcb8;
+}
+
+.psalm {
+  margin-inline-start: 0.35em;
+  font-size: 0.95em;
+}
+
+@media (max-width: 700px) {
+  .player {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    margin: 0.55rem auto 0;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .player {
+    position: absolute;
+    right: max(0.5rem, env(safe-area-inset-right));
+    bottom: 0.4rem;
+    max-height: calc(100% - 0.8rem);
+    margin: 0;
+    overflow-y: auto;
+  }
+
+  .sceneWithPlayer:has(> .player[open]) {
+    grid-template-columns: minmax(0, 1fr) min(40%, 19rem);
+    align-content: center;
+    gap: 0.45rem;
+    padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+  }
+
+  .player[open] {
+    position: static;
+    width: 100%;
+    max-width: none;
+    max-height: 100%;
+  }
+}

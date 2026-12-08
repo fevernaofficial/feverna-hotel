@@ -13,9 +13,9 @@ export default async function LoftPage({
   searchParams: Promise<{ view?: string | string[] }>;
 }) {
   const { view } = await searchParams;
+  const scene =
+    view === "passage" || view === "interior" || view === "near" ? view : "landing";
   return (
-    <LoftExperience
-      view={view === "passage" || view === "interior" ? view : "landing"}
-    />
+    <LoftExperience view={scene} />
   );
 }
