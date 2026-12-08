@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { readBoundedForm } from "../../lib/readBoundedForm";
 
 export const runtime = "nodejs";
 
@@ -128,18 +129,14 @@ export async function POST(request: Request) {
       return jsonMessage("This submission could not be read.", 415);
     }
 
-    const contentLength = Number(request.headers.get("content-length"));
-    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-      return jsonMessage("This message is too large to submit.", 413);
+    const result = await readBoundedForm(request, MAX_BODY_BYTES);
+    if ("error" in result) {
+      return result.error === "too-large"
+        ? jsonMessage("This message is too large to submit.", 413)
+        : jsonMessage("This submission could not be read.", 400);
     }
 
-    let form: FormData;
-    try {
-      form = await request.formData();
-    } catch {
-      return jsonMessage("This submission could not be read.", 400);
-    }
-
+    const { form } = result;
     const company = getTextField(form, "company");
     if (company) return jsonSuccess();
 

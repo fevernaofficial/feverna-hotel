@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { readBoundedForm } from "../../lib/readBoundedForm";
 
 export const runtime = "nodejs";
 
@@ -29,21 +30,6 @@ function escapeHtml(input: string) {
 function getTextField(form: FormData, name: string) {
   const value = form.get(name);
   return typeof value === "string" ? value.trim() : "";
-}
-
-function exceedsBodyLimit(form: FormData) {
-  const encoder = new TextEncoder();
-  let totalBytes = 0;
-
-  for (const [name, value] of form.entries()) {
-    totalBytes += encoder.encode(name).byteLength;
-    totalBytes +=
-      typeof value === "string" ? encoder.encode(value).byteLength : value.size;
-
-    if (totalBytes > MAX_BODY_BYTES) return true;
-  }
-
-  return false;
 }
 
 function hasHeaderControlCharacters(value: string) {
@@ -143,22 +129,14 @@ export async function POST(request: Request) {
       return jsonMessage("This submission could not be read.", 415);
     }
 
-    const contentLength = Number(request.headers.get("content-length"));
-    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-      return jsonMessage("This entry is too large to submit.", 413);
+    const result = await readBoundedForm(request, MAX_BODY_BYTES);
+    if ("error" in result) {
+      return result.error === "too-large"
+        ? jsonMessage("This entry is too large to submit.", 413)
+        : jsonMessage("This submission could not be read.", 400);
     }
 
-    let form: FormData;
-    try {
-      form = await request.formData();
-    } catch {
-      return jsonMessage("This submission could not be read.", 400);
-    }
-
-    if (exceedsBodyLimit(form)) {
-      return jsonMessage("This entry is too large to submit.", 413);
-    }
-
+    const { form } = result;
     const company = getTextField(form, "company");
     if (company) return jsonSuccess();
 
