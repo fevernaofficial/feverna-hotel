@@ -20,6 +20,30 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Local regression checks
+
+Use Node.js 22.18 or later for these tests. Build the application first so the
+tests exercise the same build mode as Vercel.
+
+```sh
+npm run lint
+npm run build
+npm test
+npm run test:browser
+```
+
+`npm test` covers body limits, validation, mock email delivery, routes, redirects,
+and response headers. `npm run test:browser` uses an installed Chrome or Chromium
+for navigation, the Returned Book dialog, audio state, and responsive footer
+clearance. Set `CHROME_PATH` to the browser executable if it is installed in a
+nonstandard location. The tests start their own loopback server and email fixture
+and shut them down afterward.
+
+When changing navigation, forms, or audio, run both suites on a fresh build.
+Review the room on a physical phone when playback or visual presentation changes.
+Any future CI workflow should use the same commands and a locally installed
+Chromium, with the loopback fixture and no deployment or email credentials.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
