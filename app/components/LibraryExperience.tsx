@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties, MouseEvent as ReactMouseEvent } from "react";
+import type { MouseEvent as ReactMouseEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { ROUTES } from "../routes";
 import ReturnedBookDiscovery from "./library/ReturnedBookDiscovery";
@@ -9,6 +9,7 @@ import ArchitecturalScene, {
   type SceneHotspot,
 } from "./scenes/ArchitecturalScene";
 import styles from "./GrandLobbyExperience.module.css";
+import SceneBackdrop from "./scenes/SceneBackdrop";
 
 type LibraryView = "room" | "seated";
 type FocusTarget = "seat" | "stand";
@@ -112,12 +113,8 @@ export default function LibraryExperience() {
       : [];
 
   return (
-    <main
-      className={styles.lobby}
-      style={{ "--lobby-backdrop": `url('${scene.src}')` } as CSSProperties}
-    >
-      <div className={styles.backdrop} aria-hidden="true" />
-      <div className={styles.shade} aria-hidden="true" />
+    <main className={styles.lobby}>
+      <SceneBackdrop imageSrc={scene.src} />
 
       <header
         className={styles.heading}

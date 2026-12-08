@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import { ROUTES } from "../routes";
 import styles from "./GrandLobbyExperience.module.css";
 import LoftListening from "./LoftListening";
 import listeningStyles from "./LoftListening.module.css";
 import ArchitecturalScene, { type SceneHotspot } from "./scenes/ArchitecturalScene";
+import SceneBackdrop from "./scenes/SceneBackdrop";
 
 const SCENES = {
   landing: {
@@ -103,13 +104,8 @@ export default function LoftExperience({ view }: { view: View }) {
   }, [view]);
 
   return (
-    <main
-      data-hotel-atmosphere="interior"
-      className={styles.lobby}
-      style={{ "--lobby-backdrop": `url('${scene.src}')` } as CSSProperties}
-    >
-      <div className={styles.backdrop} aria-hidden="true" />
-      <div className={styles.shade} aria-hidden="true" />
+    <main data-hotel-atmosphere="interior" className={styles.lobby}>
+      <SceneBackdrop imageSrc={scene.src} />
 
       <header className={styles.heading}>
         <p>{isInLoft ? "The Loft" : "Hotel Feverna"}</p>

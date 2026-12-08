@@ -20,9 +20,8 @@
 
 .backdrop {
   z-index: -2;
-  background-image: var(--lobby-backdrop);
-  background-position: center;
-  background-size: cover;
+  object-fit: cover;
+  object-position: center;
   filter: blur(22px) saturate(0.72);
   opacity: 0.34;
   transform: scale(1.08);

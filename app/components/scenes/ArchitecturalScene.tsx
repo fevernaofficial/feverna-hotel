@@ -6,6 +6,9 @@ import type { Route } from "next";
 import type { CSSProperties, MouseEventHandler } from "react";
 import styles from "./ArchitecturalScene.module.css";
 
+// The decorative backdrop uses the same optimized image candidate as the stage.
+export const SCENE_IMAGE_SIZES = "100vw";
+
 type SceneHotspotBase = {
   id: string;
   label: string;
@@ -75,7 +78,7 @@ export default function ArchitecturalScene({
             alt={imageAlt}
             fill
             priority={priority}
-            sizes="100vw"
+            sizes={SCENE_IMAGE_SIZES}
           />
 
           {alternateImageSrc ? (
@@ -86,7 +89,7 @@ export default function ArchitecturalScene({
               src={alternateImageSrc}
               alt=""
               fill
-              sizes="100vw"
+              sizes={SCENE_IMAGE_SIZES}
               aria-hidden="true"
             />
           ) : null}

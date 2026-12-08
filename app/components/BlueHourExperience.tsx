@@ -2,7 +2,7 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import type { ChangeEvent, CSSProperties } from "react";
+import type { ChangeEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   HOTEL_SOUND_STATE_EVENT,
@@ -14,6 +14,7 @@ import { ROUTES, routeWithQuery } from "../routes";
 import lobbyStyles from "./GrandLobbyExperience.module.css";
 import styles from "./BlueHourExperience.module.css";
 import ArchitecturalScene from "./scenes/ArchitecturalScene";
+import SceneBackdrop from "./scenes/SceneBackdrop";
 
 const TRACKS = [
   {
@@ -457,13 +458,8 @@ export default function BlueHourExperience() {
           : "Play";
 
   return (
-    <main
-      data-hotel-atmosphere="interior"
-      className={lobbyStyles.lobby}
-      style={{ "--lobby-backdrop": `url('${QUIET_IMAGE}')` } as CSSProperties}
-    >
-      <div className={lobbyStyles.backdrop} aria-hidden="true" />
-      <div className={lobbyStyles.shade} aria-hidden="true" />
+    <main data-hotel-atmosphere="interior" className={lobbyStyles.lobby}>
+      <SceneBackdrop imageSrc={QUIET_IMAGE} />
 
       <header className={lobbyStyles.heading}>
         <p>Skyline Lounge</p>

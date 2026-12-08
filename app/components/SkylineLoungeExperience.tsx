@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ROUTES } from "../routes";
 import ArchitecturalScene, { type SceneHotspot } from "./scenes/ArchitecturalScene";
 import styles from "./GrandLobbyExperience.module.css";
+import SceneBackdrop from "./scenes/SceneBackdrop";
 
 type SkylineView = "lounge" | "arrival" | "booth" | "city";
 type ActionId =
@@ -174,13 +174,8 @@ export default function SkylineLoungeExperience({
   }
 
   return (
-    <main
-      data-hotel-atmosphere="interior"
-      className={styles.lobby}
-      style={{ "--lobby-backdrop": `url('${scene.src}')` } as CSSProperties}
-    >
-      <div className={styles.backdrop} aria-hidden="true" />
-      <div className={styles.shade} aria-hidden="true" />
+    <main data-hotel-atmosphere="interior" className={styles.lobby}>
+      <SceneBackdrop imageSrc={scene.src} />
 
       <header className={styles.heading}>
         <p>Hotel Feverna</p>

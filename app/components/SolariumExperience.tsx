@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { ROUTES } from "../routes";
 import styles from "./GrandLobbyExperience.module.css";
 import ArchitecturalScene, { type SceneHotspot } from "./scenes/ArchitecturalScene";
+import SceneBackdrop from "./scenes/SceneBackdrop";
 
 const SCENES = {
   main: {
@@ -103,13 +104,8 @@ export default function SolariumExperience() {
       : [];
 
   return (
-    <main
-      data-hotel-atmosphere="interior"
-      className={styles.lobby}
-      style={{ "--lobby-backdrop": `url('${imageSrc}')` } as CSSProperties}
-    >
-      <div className={styles.backdrop} aria-hidden="true" />
-      <div className={styles.shade} aria-hidden="true" />
+    <main data-hotel-atmosphere="interior" className={styles.lobby}>
+      <SceneBackdrop imageSrc={imageSrc} />
 
       <header className={styles.heading}>
         <p>Hotel Feverna</p>

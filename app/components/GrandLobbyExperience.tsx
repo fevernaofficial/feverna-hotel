@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ROUTES } from "../routes";
 import { setAtmosphereEnvironment } from "../lib/atmosphere";
@@ -9,6 +8,7 @@ import ArchitecturalScene, {
   type SceneHotspot,
 } from "./scenes/ArchitecturalScene";
 import styles from "./GrandLobbyExperience.module.css";
+import SceneBackdrop from "./scenes/SceneBackdrop";
 
 type LobbyView = "lobby" | "exterior";
 
@@ -118,12 +118,8 @@ export default function GrandLobbyExperience() {
         ];
 
   return (
-    <main
-      className={styles.lobby}
-      style={{ "--lobby-backdrop": `url('${scene.src}')` } as CSSProperties}
-    >
-      <div className={styles.backdrop} aria-hidden="true" />
-      <div className={styles.shade} aria-hidden="true" />
+    <main className={styles.lobby}>
+      <SceneBackdrop imageSrc={scene.src} />
 
       <header className={styles.heading}>
         <p>Hotel Feverna</p>
