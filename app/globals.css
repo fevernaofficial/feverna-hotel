@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-fevernaGold: var(--feverna-gold);
+}
+
 /* ------------------ */
 /* FEVERNA ROOT THEME */
 /* ------------------ */
@@ -45,26 +49,6 @@ body {
   box-sizing: border-box;
   min-height: 100svh;
   padding-bottom: calc(var(--footer-h) + env(safe-area-inset-bottom));
-}
-
-/* Reset anchor tag colors so Tailwind can control them */
-a {
-  color: inherit;
-}
-
-/* ------------------ */
-/* FEVERNA COLORS     */
-/* ------------------ */
-.text-fevernaGold {
-  color: var(--feverna-gold) !important;
-}
-
-.text-fevernaGold\/90 {
-  color: rgba(166, 142, 109, 0.9) !important;
-}
-
-.text-fevernaGold\/60 {
-  color: rgba(166, 142, 109, 0.6) !important;
 }
 
 /* ------------------ */
