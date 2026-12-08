@@ -8,9 +8,9 @@ type SiteRelease = {
 // not track individual commits or automatic deployments. Keep publicationDate
 // null until the release date is confirmed; when set, use YYYY-MM-DD.
 export const siteRelease: SiteRelease = {
-  version: "1.3.1",
-  name: "Security and Dependency Maintenance",
-  publicationDate: "2026-11-25",
+  version: "1.4",
+  name: "The Loft",
+  publicationDate: "2026-12-08",
 };
 
 export function formatPublicationDate(publicationDate: string) {
