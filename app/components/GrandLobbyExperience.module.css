@@ -241,6 +241,17 @@
   opacity: 1;
 }
 
+@media (min-width: 701px) and (orientation: landscape) {
+  /* Fit the heading, 44px controls, and footer in the stage's 9rem allowance. */
+  :where(.compactDesktopChrome) > .heading {
+    padding-block: 0.35rem 0.25rem;
+  }
+
+  :where(.compactDesktopChrome) > .directory {
+    padding-block: 0.15rem 0.35rem;
+  }
+}
+
 @keyframes panel-arrival {
   from {
     opacity: 0;

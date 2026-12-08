@@ -113,7 +113,7 @@ export default function LibraryExperience() {
       : [];
 
   return (
-    <main className={styles.lobby}>
+    <main className={`${styles.lobby} ${styles.compactDesktopChrome}`}>
       <SceneBackdrop imageSrc={scene.src} />
 
       <header className={styles.heading}>

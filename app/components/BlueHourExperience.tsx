@@ -458,7 +458,10 @@ export default function BlueHourExperience() {
           : "Play";
 
   return (
-    <main data-hotel-atmosphere="interior" className={lobbyStyles.lobby}>
+    <main
+      data-hotel-atmosphere="interior"
+      className={`${lobbyStyles.lobby} ${lobbyStyles.compactDesktopChrome}`}
+    >
       <SceneBackdrop imageSrc={QUIET_IMAGE} />
 
       <header className={lobbyStyles.heading}>
