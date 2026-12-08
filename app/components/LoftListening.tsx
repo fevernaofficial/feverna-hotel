@@ -10,18 +10,15 @@ import styles from "./LoftListening.module.css";
 
 const TRACKS = [
   {
-    title: "Even There",
-    psalm: "Psalm 139",
+    title: "Even There (139)",
     file: "Even There (Psalm 139 Downtempo TripHop).mp3",
   },
   {
-    title: "In the Shadow of Your Wings",
-    psalm: "Psalm 63",
+    title: "In the Shadow of Your Wings (63)",
     file: "In the Shadow of Your Wings (Psalm 63).mp3",
   },
   {
-    title: "More Than Watchmen",
-    psalm: "Psalm 130",
+    title: "More Than Watchmen (130)",
     file: "More Than Watchmen (Psalm 130).mp3",
   },
 ] as const;
@@ -173,7 +170,7 @@ export default function LoftListening() {
         >
           {TRACKS.map((track, index) => (
             <option key={track.file} value={index}>
-              {track.title} ({track.psalm})
+              {track.title}
             </option>
           ))}
         </select>
@@ -196,8 +193,7 @@ export default function LoftListening() {
           </button>
         </div>
         <p className={styles.status} role="status">
-          {STATUS_TEXT[status]} <span>{shownTrack.title}</span>{" "}
-          <small className={styles.psalm}>{shownTrack.psalm}</small>
+          {STATUS_TEXT[status]} <span>{shownTrack.title}</span>
         </p>
       </div>
     </details>
