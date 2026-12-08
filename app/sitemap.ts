@@ -12,7 +12,6 @@ function getBaseUrl() {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getBaseUrl();
-  const now = new Date();
 
   const routes = [
     "/",
@@ -26,7 +25,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return routes.map((path) => ({
     url: new URL(path, baseUrl).toString(),
-    lastModified: now.toISOString(),
     changeFrequency: path === "/" ? "weekly" : "monthly",
     priority: path === "/" ? 1 : 0.7,
   }));
