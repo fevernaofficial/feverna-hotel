@@ -51,6 +51,7 @@ export default function HotelAtmosphere() {
   const startPromiseRef = useRef<Promise<void> | null>(null);
   const currentVolumeRef = useRef(0);
   const rafRef = useRef<number | null>(null);
+  const delayedFadeRef = useRef<number | null>(null);
   const startedRef = useRef(false);
   const userActivatedRef = useRef(false);
   const environmentRef = useRef<AtmosphereEnvironment>("interior");
@@ -114,6 +115,20 @@ export default function HotelAtmosphere() {
       rafRef.current = null;
     }
   }, []);
+
+  const cancelDelayedFade = useCallback(() => {
+    if (delayedFadeRef.current !== null) {
+      window.clearTimeout(delayedFadeRef.current);
+      delayedFadeRef.current = null;
+    }
+  }, []);
+
+  const canRestoreAmbience = useCallback(() => (
+    enabledRef.current &&
+    environmentRef.current === "interior" &&
+    !ambienceSuppressedRef.current &&
+    delayedFadeRef.current === null
+  ), []);
 
   const loadAudioData = useCallback(() => {
     if (!audioDataPromiseRef.current) {
@@ -249,11 +264,7 @@ export default function HotelAtmosphere() {
       sourceRef.current = source;
       startedRef.current = true;
 
-      if (
-        enabledRef.current &&
-        environmentRef.current === "interior" &&
-        !ambienceSuppressedRef.current
-      ) {
+      if (canRestoreAmbience()) {
         fadeTo(INTERIOR_VOLUME, 2.0);
       }
     };
@@ -270,9 +281,10 @@ export default function HotelAtmosphere() {
         startPromiseRef.current = null;
       }
     }
-  }, [fadeTo, getAudioContext, loadAudioData, unlockAudioContext]);
+  }, [canRestoreAmbience, fadeTo, getAudioContext, loadAudioData, unlockAudioContext]);
 
   function toggleSound(event: ReactMouseEvent<HTMLButtonElement>) {
+    cancelDelayedFade();
     if (enabled) {
       enabledRef.current = false;
       cancelRaf();
@@ -342,10 +354,8 @@ export default function HotelAtmosphere() {
     const resumeVisibleInterior = () => {
       if (
         document.visibilityState !== "visible" ||
-        !enabledRef.current ||
         !startedRef.current ||
-        environmentRef.current !== "interior" ||
-        ambienceSuppressedRef.current
+        !canRestoreAmbience()
       ) {
         return;
       }
@@ -356,12 +366,7 @@ export default function HotelAtmosphere() {
       }
 
       void context.resume().then(() => {
-        if (
-          enabledRef.current &&
-          startedRef.current &&
-          environmentRef.current === "interior" &&
-          !ambienceSuppressedRef.current
-        ) {
+        if (startedRef.current && canRestoreAmbience()) {
           fadeTo(INTERIOR_VOLUME, 0.8);
         }
       }).catch(() => {});
@@ -374,11 +379,12 @@ export default function HotelAtmosphere() {
       document.removeEventListener("visibilitychange", resumeVisibleInterior);
       window.removeEventListener("pageshow", resumeVisibleInterior);
     };
-  }, [fadeTo]);
+  }, [canRestoreAmbience, fadeTo]);
 
   // Fade out when leaving breath zones; fade in when returning
   useEffect(() => {
     if (previousPathnameRef.current !== pathname) {
+      cancelDelayedFade();
       ambienceSuppressedRef.current = false;
       previousPathnameRef.current = pathname;
     }
@@ -404,7 +410,7 @@ export default function HotelAtmosphere() {
       audioContextRef.current?.resume().catch(() => {});
       fadeTo(INTERIOR_VOLUME, 2.0);
     }
-  }, [cancelRaf, fadeTo, isCurrentInterior, pathname]);
+  }, [cancelDelayedFade, cancelRaf, fadeTo, isCurrentInterior, pathname]);
 
   // Respond to room events (fade out/in)
   useEffect(() => {
@@ -412,11 +418,13 @@ export default function HotelAtmosphere() {
       const detail = (e as CustomEvent<AtmosphereEvent>).detail;
       if (!detail) return;
 
+      cancelDelayedFade();
+
       if (detail.action === "setEnvironment") {
         environmentRef.current = detail.environment;
         if (detail.environment === "exterior") getLoftAudio()?.cancelExitFade();
 
-        if (!enabled) return;
+        if (!enabledRef.current) return;
 
         if (detail.environment === "exterior") {
           fadeTo(0, detail.seconds ?? 1.8);
@@ -461,7 +469,7 @@ export default function HotelAtmosphere() {
         return;
       }
 
-      if (!enabled) return;
+      if (!enabledRef.current) return;
 
       if (detail.action === "fadeOut") {
         fadeTo(0, detail.seconds ?? 5);
@@ -477,10 +485,15 @@ export default function HotelAtmosphere() {
       }
 
       if (detail.action === "fadeInAfterSilence") {
+        if (!canRestoreAmbience()) return;
+
         const silence = detail.silenceSeconds ?? 1.5;
         const seconds = detail.seconds ?? 2;
         fadeTo(0, 0.3);
-        window.setTimeout(() => {
+        delayedFadeRef.current = window.setTimeout(() => {
+          delayedFadeRef.current = null;
+          if (!canRestoreAmbience()) return;
+
           if (!startedRef.current) {
             void ensureStarted();
           } else {
@@ -504,9 +517,11 @@ export default function HotelAtmosphere() {
     };
 
     window.addEventListener(HOTEL_ATMOSPHERE_EVENT, handler as EventListener);
-    return () =>
+    return () => {
+      cancelDelayedFade();
       window.removeEventListener(HOTEL_ATMOSPHERE_EVENT, handler as EventListener);
-  }, [cancelRaf, enabled, ensureStarted, fadeTo]);
+    };
+  }, [canRestoreAmbience, cancelDelayedFade, cancelRaf, ensureStarted, fadeTo]);
 
   // Publish the global sound preference so room-specific players can obey
   // the same accessible Sound on/off control without owning another toggle.
