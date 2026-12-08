@@ -163,7 +163,7 @@ export default function LoftListening() {
       </summary>
       <div className={styles.panel}>
         <label className={styles.label} htmlFor="loft-track">
-          Recording
+          Track
         </label>
         <select
           id="loft-track"
