@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { ROUTES } from "../routes";
 import styles from "./GrandLobbyExperience.module.css";
 import LoftListening from "./LoftListening";
@@ -12,23 +12,38 @@ import SceneBackdrop from "./scenes/SceneBackdrop";
 const SCENES = {
   landing: {
     label: "Upper Landing",
-    src: "/images/Grand-Lobby-Reverse.webp",
-    alt: "From the upper landing, the staircase descends toward the reception desk and the Grand Lobby doors.",
+    src: "/images/lobby-reverse-v2.webp",
+    alt: "From the Upper Landing, a blue-carpeted staircase descends toward the back of the reception desk and the Grand Lobby doors.",
+    width: 1671,
+    height: 941,
+  },
+  hallway: {
+    label: "Second-Floor Hallway",
+    src: "/images/second-floor-hallway-v7.webp",
+    alt: "A wide wood-paneled hallway with red flowers on a pedestal table, an arched door on the left, and the lit Skyline Lounge entrance to the right.",
+    width: 1670,
+    height: 942,
   },
   passage: {
     label: "Quiet Passage",
     src: "/images/loft/the-loft-awaits.webp",
     alt: "A lamplit passage beneath exposed rafters. Through The Loft's partly open door are a microphone and a window overlooking the city.",
+    width: 1672,
+    height: 941,
   },
   interior: {
     label: "Across the Room",
     src: "/images/loft/the-loft-across-the-room.webp",
     alt: "From the doorway, four musicians play together across an attic room, with chairs, rugs, and warm lamps beneath the rafters and a dusk skyline beyond the windows.",
+    width: 1672,
+    height: 941,
   },
   near: {
     label: "Near the Musicians",
     src: "/images/loft/the-loft-resident-musicians.webp",
     alt: "Four musicians play guitar, sing, drum, and play bass beside wide windows under timber rafters, with the city beyond.",
+    width: 1672,
+    height: 941,
   },
 } as const;
 
@@ -47,53 +62,73 @@ const RETURN_TO_PASSAGE = {
   href: PASSAGE_HREF,
   label: "Return to Quiet Passage",
 } as const;
+const RETURN_TO_LOBBY = { href: ROUTES.lobby, label: "Return to Lobby" } as const;
+const RETURN_TO_LANDING = { href: ROUTES.loft, label: "Return to Upper Landing" } as const;
+const ENTER_SKYLINE = { href: ROUTES.skylineLounge, label: "Enter Skyline Lounge" } as const;
+const ENTER_PASSAGE = { href: PASSAGE_HREF, label: "Continue to Quiet Passage" } as const;
 
 const NAVIGATION = {
-  landing: {
-    primary: { href: PASSAGE_HREF, label: "Continue to Quiet Passage" },
-    secondary: { href: ROUTES.lobby, label: "Return to Lobby" },
-  },
-  passage: {
-    primary: ENTER_LOFT,
-    secondary: { href: ROUTES.loft, label: "Return to Upper Landing" },
-  },
-  interior: {
-    primary: MOVE_CLOSER,
-    secondary: RETURN_TO_PASSAGE,
-  },
-  near: {
-    primary: { href: ENTER_LOFT.href, label: "Step Back" },
-    secondary: RETURN_TO_PASSAGE,
-  },
+  landing: [
+    { href: ROUTES.secondFloorHallway, label: "Continue to Second-Floor Hallway" },
+    RETURN_TO_LOBBY,
+  ],
+  hallway: [ENTER_SKYLINE, ENTER_PASSAGE, RETURN_TO_LANDING],
+  passage: [
+    ENTER_LOFT,
+    { href: ROUTES.secondFloorHallway, label: "Return to Second-Floor Hallway" },
+  ],
+  interior: [MOVE_CLOSER, RETURN_TO_PASSAGE],
+  near: [{ href: ENTER_LOFT.href, label: "Step Back" }, RETURN_TO_PASSAGE],
 } as const;
 
-const DOORWAY_HOTSPOTS: SceneHotspot[] = [
-  {
-    ...ENTER_LOFT,
-    id: "loft-doorway",
-    narrowLabelAlign: "end",
-    bounds: { left: 67, top: 33, width: 14, height: 39 },
-  },
-];
-
-const MUSICIANS_HOTSPOTS: SceneHotspot[] = [
-  {
-    ...MOVE_CLOSER,
-    id: "loft-musicians",
-    bounds: { left: 36, top: 40, width: 29, height: 25 },
-  },
-];
+const HOTSPOTS: Record<View, SceneHotspot[]> = {
+  landing: [
+    {
+      ...RETURN_TO_LOBBY,
+      id: "lobby-staircase",
+      bounds: { left: 36, top: 76, width: 28, height: 23 },
+    },
+  ],
+  hallway: [
+    {
+      ...ENTER_SKYLINE,
+      id: "skyline-lounge-doorway",
+      narrowLabelAlign: "end",
+      bounds: { left: 79.5, top: 34, width: 15, height: 47 },
+    },
+    {
+      ...ENTER_PASSAGE,
+      id: "quiet-passage-doorway",
+      bounds: { left: 34.5, top: 35.5, width: 9, height: 26 },
+    },
+    {
+      ...RETURN_TO_LANDING,
+      id: "back-toward-landing",
+      bounds: { left: 35, top: 77, width: 10, height: 21 },
+    },
+  ],
+  passage: [
+    {
+      ...ENTER_LOFT,
+      id: "loft-doorway",
+      narrowLabelAlign: "end",
+      bounds: { left: 67, top: 33, width: 14, height: 39 },
+    },
+  ],
+  interior: [
+    {
+      ...MOVE_CLOSER,
+      id: "loft-musicians",
+      bounds: { left: 36, top: 40, width: 29, height: 25 },
+    },
+  ],
+  near: [],
+};
 
 export default function LoftExperience({ view }: { view: View }) {
   const scene = SCENES[view];
   const navigation = NAVIGATION[view];
   const isInLoft = view === "interior" || view === "near";
-  const hotspots =
-    view === "passage"
-      ? DOORWAY_HOTSPOTS
-      : view === "interior"
-        ? MUSICIANS_HOTSPOTS
-        : [];
   const previousView = useRef(view);
   const primaryAction = useRef<HTMLAnchorElement>(null);
 
@@ -108,7 +143,7 @@ export default function LoftExperience({ view }: { view: View }) {
       <SceneBackdrop imageSrc={scene.src} />
 
       <header className={styles.heading}>
-        <p>{isInLoft ? "The Loft" : "Hotel Feverna"}</p>
+        <p>{isInLoft ? "The Loft" : "Upper Floor"}</p>
         <h1>{scene.label}</h1>
       </header>
 
@@ -118,22 +153,26 @@ export default function LoftExperience({ view }: { view: View }) {
           sceneLabel={scene.label}
           imageSrc={scene.src}
           imageAlt={scene.alt}
-          imageWidth={1672}
-          imageHeight={941}
-          hotspots={hotspots}
+          imageWidth={scene.width}
+          imageHeight={scene.height}
+          hotspots={HOTSPOTS[view]}
           priority={view === "landing"}
         />
         {isInLoft ? <LoftListening /> : null}
       </div>
 
-      <nav className={styles.directory} aria-label="The Loft navigation">
-        <Link ref={primaryAction} href={navigation.primary.href} scroll={false}>
-          {navigation.primary.label}
-        </Link>
-        <span aria-hidden="true" />
-        <Link href={navigation.secondary.href}>
-          {navigation.secondary.label}
-        </Link>
+      <nav
+        className={styles.directory}
+        aria-label={isInLoft ? "The Loft navigation" : `${scene.label} navigation`}
+      >
+        {navigation.map(({ href, label }, index) => (
+          <Fragment key={href}>
+            {index > 0 ? <span aria-hidden="true" /> : null}
+            <Link ref={index === 0 ? primaryAction : undefined} href={href} scroll={index > 0}>
+              {label}
+            </Link>
+          </Fragment>
+        ))}
       </nav>
     </main>
   );

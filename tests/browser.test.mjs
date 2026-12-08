@@ -58,6 +58,8 @@ test("critical navigation, scene images, and fixed footer clearance", async () =
   await open("/");
   await nav("Go Upstairs");
   await heading("Upper Landing");
+  await nav("Continue to Second-Floor Hallway");
+  await heading("Second-Floor Hallway");
   await nav("Continue to Quiet Passage");
   await heading("Quiet Passage");
   await nav("Enter The Loft");

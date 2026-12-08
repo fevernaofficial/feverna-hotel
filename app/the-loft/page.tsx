@@ -14,7 +14,9 @@ export default async function LoftPage({
 }) {
   const { view } = await searchParams;
   const scene =
-    view === "passage" || view === "interior" || view === "near" ? view : "landing";
+    view === "hallway" || view === "passage" || view === "interior" || view === "near"
+      ? view
+      : "landing";
   return (
     <LoftExperience view={scene} />
   );

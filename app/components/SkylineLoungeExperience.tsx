@@ -7,10 +7,12 @@ import ArchitecturalScene, { type SceneHotspot } from "./scenes/ArchitecturalSce
 import styles from "./GrandLobbyExperience.module.css";
 import SceneBackdrop from "./scenes/SceneBackdrop";
 
-type SkylineView = "lounge" | "arrival" | "booth" | "city";
+type SkylineView = "lounge" | "arrival" | "bar" | "booth" | "city";
 type ActionId =
   | "entrance"
-  | "bar"
+  | "face-bar"
+  | "approach-bar"
+  | "step-back"
   | "seat"
   | "city"
   | "return-seat"
@@ -32,9 +34,16 @@ const SKYLINE_SCENES = {
   },
   arrival: {
     label: "The Skyline Lounge entrance",
-    src: "/images/skyline-lounge/skyline-arrival-blue-hour-entrance.webp",
-    alt: "A view back toward the Skyline Lounge entrance, with rainlit city windows on the left and the recessed, burgundy-curtained entrance to The Blue Hour on the right.",
+    src: "/images/skyline-lounge/skyline-arrival-blue-hour-entrance-v2.webp",
+    alt: "Rainlit windows flank seating on the left. The upper hallway and its red flowers are visible through the central arch, and The Blue Hour's burgundy curtain hangs to the right.",
     width: 1672,
+    height: 941,
+  },
+  bar: {
+    label: "Skyline Lounge bar",
+    src: "/images/skyline-lounge/skyline-bar-night.webp",
+    alt: "Burgundy stools line the illuminated Skyline Lounge bar beside a tall window looking out on the rainlit city.",
+    width: 1671,
     height: 941,
   },
   booth: {
@@ -60,6 +69,13 @@ const TAKE_A_SEAT = {
   focus: "return-lounge",
 } as const satisfies ViewAction;
 
+const APPROACH_THE_BAR = {
+  id: "approach-bar",
+  label: "Approach the Bar",
+  destination: "bar",
+  focus: "step-back",
+} as const satisfies ViewAction;
+
 const LOOK_OUT_AT_THE_CITY = {
   id: "city",
   label: "Look Out at the City",
@@ -74,22 +90,36 @@ const RETURN_TO_LOUNGE = {
   focus: "seat",
 } as const satisfies ViewAction;
 
+const RETURN_TO_HALLWAY = {
+  href: ROUTES.secondFloorHallway,
+  label: "Return to Second-Floor Hallway",
+} as const;
+
 const VIEW_ACTIONS: Record<SkylineView, ViewAction[]> = {
   lounge: [
     TAKE_A_SEAT,
+    APPROACH_THE_BAR,
     {
       id: "entrance",
       label: "Look toward the entrance",
       destination: "arrival",
-      focus: "bar",
+      focus: "face-bar",
     },
   ],
   arrival: [
     {
-      id: "bar",
+      id: "face-bar",
       label: "Look toward the bar",
       destination: "lounge",
       focus: "entrance",
+    },
+  ],
+  bar: [
+    {
+      id: "step-back",
+      label: "Step Back",
+      destination: "arrival",
+      focus: "face-bar",
     },
   ],
   booth: [LOOK_OUT_AT_THE_CITY, RETURN_TO_LOUNGE],
@@ -115,12 +145,7 @@ export default function SkylineLoungeExperience({
 
   const scene = SKYLINE_SCENES[view];
   const actions = VIEW_ACTIONS[view];
-  const hasReturnToLobby = view === "lounge" || view === "arrival";
-
-  useEffect(() => {
-    const arrivalImage = new window.Image();
-    arrivalImage.src = SKYLINE_SCENES.arrival.src;
-  }, []);
+  const hasExits = view === "lounge" || view === "arrival";
 
   useEffect(() => {
     const focusTarget = focusTargetRef.current;
@@ -145,15 +170,27 @@ export default function SkylineLoungeExperience({
   if (view === "arrival") {
     hotspots = [
       {
+        ...RETURN_TO_HALLWAY,
+        id: "skyline-hallway-doorway",
+        bounds: { left: 42, top: 38, width: 11, height: 26 },
+      },
+      {
         id: "blue-hour",
         label: "The Blue Hour",
         description: "Enter the adjoining performance room.",
         href: ROUTES.blueHour,
-        bounds: { left: 78, top: 18, width: 15, height: 52 },
+        narrowLabelAlign: "end",
+        bounds: { left: 76, top: 25, width: 10, height: 40 },
       },
     ];
   } else if (view === "lounge") {
     hotspots = [
+      {
+        id: "skyline-bar",
+        label: APPROACH_THE_BAR.label,
+        bounds: { left: 42.5, top: 45, width: 15, height: 17 },
+        onActivate: () => changeView(APPROACH_THE_BAR),
+      },
       {
         id: "window-side-booth",
         label: TAKE_A_SEAT.label,
@@ -178,7 +215,7 @@ export default function SkylineLoungeExperience({
       <SceneBackdrop imageSrc={scene.src} />
 
       <header className={styles.heading}>
-        <p>Hotel Feverna</p>
+        <p>Upper Floor</p>
         <h1>Skyline Lounge</h1>
       </header>
 
@@ -197,7 +234,7 @@ export default function SkylineLoungeExperience({
 
       <nav
         ref={directoryRef}
-        className={`${styles.directory} ${styles.skylineDirectory}`}
+        className={`${styles.directory} ${styles.skylineDirectory}${view === "lounge" ? ` ${styles.skylineMainDirectory}` : ""}`}
         aria-label="Skyline Lounge navigation"
       >
         {actions.map((action, index) => (
@@ -212,16 +249,12 @@ export default function SkylineLoungeExperience({
             </button>
           </Fragment>
         ))}
-        {view === "arrival" ? (
+        {hasExits ? (
           <>
             <span aria-hidden="true" />
             <Link href={ROUTES.blueHour}>Enter The Blue Hour</Link>
-          </>
-        ) : null}
-        {hasReturnToLobby ? (
-          <>
             <span aria-hidden="true" />
-            <Link href={ROUTES.lobby}>Return to Lobby</Link>
+            <Link href={RETURN_TO_HALLWAY.href}>{RETURN_TO_HALLWAY.label}</Link>
           </>
         ) : null}
       </nav>

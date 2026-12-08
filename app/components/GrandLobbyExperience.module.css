@@ -322,14 +322,14 @@
     flex-basis: 100%;
   }
 
-  .lobbyDirectory {
+  :is(.lobbyDirectory, .skylineMainDirectory) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0;
   }
 
-  .lobbyDirectory button,
-  .lobbyDirectory a {
+  :is(.lobbyDirectory, .skylineMainDirectory) button,
+  :is(.lobbyDirectory, .skylineMainDirectory) a {
     width: 100%;
     padding-right: 0.35rem;
     padding-left: 0.35rem;
@@ -393,12 +393,38 @@
     letter-spacing: 0.12em;
     white-space: nowrap;
   }
+
+  .skylineMainDirectory {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+
+  .skylineMainDirectory span {
+    display: none;
+  }
+
+  .skylineMainDirectory button,
+  .skylineMainDirectory a {
+    min-width: 0;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .lobbyDirectory :is(button, a):focus-visible,
+  .skylineDirectory :is(button, a):focus-visible,
+  .loftSceneArea + .directory a:focus-visible {
+    outline-offset: -2px;
+  }
 }
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 700px) and (pointer: coarse) {
   .lobbyDirectory {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 0.15rem;
   }
 

@@ -25,9 +25,9 @@ const CARETAKER_WELCOME = {
 const SCENES = {
   lobby: {
     label: "The Grand Lobby",
-    src: "/images/Hotel-Feverna-Grand-Lobby.webp",
-    alt: "The Grand Lobby of Hotel Feverna, with a reception desk beneath twin staircases, a gift shop to the left, and a library to the right.",
-    width: 1671,
+    src: "/images/lobby-front-v2.webp",
+    alt: "The Grand Lobby of Hotel Feverna, with a reception desk beneath a sweeping staircase, a gift shop to the left, and a library to the right.",
+    width: 1670,
     height: 941,
   },
   exterior: {
@@ -44,6 +44,8 @@ export default function GrandLobbyExperience() {
   const [receptionOpen, setReceptionOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const exteriorActionRef = useRef<HTMLButtonElement>(null);
+  const focusExteriorAction = useRef(false);
 
   const scene = SCENES[view];
 
@@ -65,6 +67,13 @@ export default function GrandLobbyExperience() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [closeReception, receptionOpen]);
 
+  useEffect(() => {
+    if (focusExteriorAction.current) {
+      exteriorActionRef.current?.focus({ preventScroll: true });
+      focusExteriorAction.current = false;
+    }
+  }, [view]);
+
   function openReception() {
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement
@@ -74,6 +83,7 @@ export default function GrandLobbyExperience() {
   }
 
   function showView(nextView: LobbyView) {
+    focusExteriorAction.current = true;
     setReceptionOpen(false);
     setAtmosphereEnvironment(
       nextView === "lobby" ? "interior" : "exterior"
@@ -88,7 +98,7 @@ export default function GrandLobbyExperience() {
             id: "reception",
             label: "Reception",
             description: "Approach the front desk.",
-            bounds: { left: 33, top: 54, width: 34, height: 25 },
+            bounds: { left: 34, top: 61.5, width: 32, height: 17 },
             onActivate: openReception,
             controls: "reception-welcome",
             expanded: receptionOpen,
@@ -97,13 +107,14 @@ export default function GrandLobbyExperience() {
             id: "library",
             label: "Library",
             description: "Enter through the library doorway.",
-            bounds: { left: 84, top: 27, width: 14, height: 43 },
+            narrowLabelAlign: "end",
+            bounds: { left: 85.5, top: 38, width: 10, height: 26 },
             href: ROUTES.library,
           },
           {
             id: "upper-landing",
             label: "Go Upstairs",
-            bounds: { left: 44, top: 35, width: 12, height: 17 },
+            bounds: { left: 44, top: 37, width: 12, height: 20 },
             href: ROUTES.loft,
           },
         ]
@@ -190,18 +201,16 @@ export default function GrandLobbyExperience() {
             <span aria-hidden="true" />
             <Link href={ROUTES.library}>Enter Library</Link>
             <span aria-hidden="true" />
-            <Link href={ROUTES.skylineLounge}>Skyline Lounge</Link>
-            <span aria-hidden="true" />
             <Link href={ROUTES.solarium}>Solarium</Link>
             <span aria-hidden="true" />
             <Link href={ROUTES.loft}>Go Upstairs</Link>
             <span aria-hidden="true" />
-            <button type="button" onClick={() => showView("exterior")}>
+            <button ref={exteriorActionRef} type="button" onClick={() => showView("exterior")}>
               Step Outside
             </button>
           </>
         ) : (
-          <button type="button" onClick={() => showView("lobby")}>
+          <button ref={exteriorActionRef} type="button" onClick={() => showView("lobby")}>
             Return to Lobby
           </button>
         )}

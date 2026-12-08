@@ -11,6 +11,7 @@ export const ROUTES = {
   skylineLounge: "/skyline-lounge" as Route,
   blueHour: "/blue-hour" as Route,
   loft: "/the-loft",
+  secondFloorHallway: "/the-loft?view=hallway",
   desk: "/desk",
   hallway0: "/hallway0",
   hallway1: "/hallway1",
