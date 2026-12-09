@@ -1,4 +1,5 @@
 export const LOFT_EXIT_FADE_SECONDS = 1.5;
+export const LOFT_DEFAULT_VOLUME = 1;
 
 let currentPlayer: ReturnType<typeof createPlayer> | null = null;
 
@@ -27,6 +28,7 @@ function createPlayer(
   let output: GainNode | null = null;
   let source: MediaElementAudioSourceNode | null = null;
   let exitTimer: number | null = null;
+  let volume = LOFT_DEFAULT_VOLUME;
 
   function setGain(volume: number) {
     if (!output) return;
@@ -53,7 +55,14 @@ function createPlayer(
   function syncMute() {
     audio.muted = document.documentElement.dataset.fevernaSound === "off";
     if (audio.muted) cancelExitFade();
-    if (exitTimer === null) setGain(audio.muted ? 0 : 1);
+    if (exitTimer !== null) return;
+    if (output) setGain(audio.muted ? 0 : volume);
+    else audio.volume = volume;
+  }
+
+  function setVolume(nextVolume: number) {
+    volume = nextVolume;
+    syncMute();
   }
 
   async function play() {
@@ -66,6 +75,8 @@ function createPlayer(
         source.connect(gain);
         gain.connect(context.destination);
         output = gain;
+        // Use only the gain node once the media element is routed through Web Audio.
+        audio.volume = 1;
       }
     } catch (error) {
       // Keep native playback available if the browser cannot route it through Web Audio.
@@ -115,6 +126,10 @@ function createPlayer(
 
   return {
     audio,
+    get volume() {
+      return volume;
+    },
+    setVolume,
     play,
     stop,
     syncMute,

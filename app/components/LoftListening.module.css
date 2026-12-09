@@ -95,9 +95,27 @@
   opacity: 0.5;
 }
 
+.volumeRow {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  color: #ccab78;
+  font-size: 0.68rem;
+}
+
+.volumeRow input {
+  width: 100%;
+  min-height: 2.75rem;
+  min-width: 0;
+  accent-color: #d7b77d;
+  cursor: pointer;
+}
+
 .toggle:focus-visible,
 .selection:focus-visible,
-.actions button:focus-visible {
+.actions button:focus-visible,
+.volumeRow input:focus-visible {
   outline: 2px solid #f4d39a;
   outline-offset: -2px;
 }
@@ -138,7 +156,9 @@
   }
 
   .sceneWithPlayer:has(> .player[open]) {
+    max-height: calc(100svh - 2.75rem - var(--footer-h) - env(safe-area-inset-bottom));
     grid-template-columns: minmax(0, 1fr) min(40%, 19rem);
+    grid-template-rows: minmax(0, 1fr);
     align-content: center;
     gap: 0.45rem;
     padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
@@ -149,5 +169,10 @@
     width: 100%;
     max-width: none;
     max-height: 100%;
+  }
+
+  .panel {
+    row-gap: 0.2rem;
+    padding-block: 0.15rem 0.35rem;
   }
 }

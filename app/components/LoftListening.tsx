@@ -5,25 +5,62 @@ import {
   releaseHotelAtmosphere,
   suppressHotelAtmosphere,
 } from "../lib/atmosphere";
-import { getLoftAudio, LOFT_EXIT_FADE_SECONDS } from "../lib/loftAudio";
+import {
+  getLoftAudio,
+  LOFT_DEFAULT_VOLUME,
+  LOFT_EXIT_FADE_SECONDS,
+} from "../lib/loftAudio";
 import styles from "./LoftListening.module.css";
 
-const TRACKS = [
-  {
-    title: "Even There (139)",
-    file: "Even There (Psalm 139 Downtempo TripHop).mp3",
-  },
-  {
-    title: "In the Shadow of Your Wings (63)",
-    file: "In the Shadow of Your Wings (Psalm 63).mp3",
-  },
-  {
-    title: "More Than Watchmen (130)",
-    file: "More Than Watchmen (Psalm 130).mp3",
-  },
-] as const;
+type Track = { title: string; file: string };
 
-type Track = (typeof TRACKS)[number];
+const COLLECTIONS = [
+  {
+    label: "Psalms",
+    tracks: [
+      {
+        title: "Even There (139)",
+        file: "Even There (Psalm 139 Downtempo TripHop).mp3",
+      },
+      {
+        title: "In the Shadow of Your Wings (63)",
+        file: "In the Shadow of Your Wings (Psalm 63).mp3",
+      },
+      {
+        title: "More Than Watchmen (130)",
+        file: "More Than Watchmen (Psalm 130).mp3",
+      },
+    ],
+  },
+  {
+    label: "Christmas",
+    tracks: [
+      {
+        title: "Angels We Have Heard on High",
+        file: "Angels We Have Heard on High (The Loft).mp3",
+      },
+      {
+        title: "God Rest Ye Merry Gentlemen",
+        file: "God Rest Ye Merry Gentlemen (The Loft).mp3",
+      },
+      {
+        title: "O Come All Ye Faithful",
+        file: "O Come All Ye Faithful (The Loft).mp3",
+      },
+      {
+        title: "O Holy Night",
+        file: "O Holy Night (Downtempo TripHop).mp3",
+      },
+      {
+        title: "O Little Town of Bethlehem",
+        file: "O Little Town of Bethlehem (Downtempo TripHop).mp3",
+      },
+    ],
+  },
+] satisfies { label: string; tracks: Track[] }[];
+
+const TRACKS = COLLECTIONS.flatMap(({ tracks }) => tracks);
+
 type Playback = { index: number; repeat: boolean; started: boolean };
 type Status = "idle" | "loading" | "playing" | "paused" | "ended" | "error";
 
@@ -42,6 +79,9 @@ export default function LoftListening() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [currentTrack, setCurrentTrack] = useState<Track>(TRACKS[0]);
   const [status, setStatus] = useState<Status>("idle");
+  const [volume, setVolume] = useState(
+    () => getLoftAudio()?.volume ?? LOFT_DEFAULT_VOLUME
+  );
 
   const setAmbienceSuppressed = useCallback((suppressed: boolean, releaseSeconds = 1.2) => {
     if (ambienceSuppressed.current === suppressed) return;
@@ -147,6 +187,11 @@ export default function LoftListening() {
     }
   }
 
+  function changeVolume(nextVolume: number) {
+    setVolume(nextVolume);
+    getLoftAudio()?.setVolume(nextVolume);
+  }
+
   const active = status === "loading" || status === "playing" || status === "paused";
   const shownTrack = status === "idle" ? TRACKS[selectedIndex] : currentTrack;
 
@@ -168,10 +213,14 @@ export default function LoftListening() {
           value={selectedIndex}
           onChange={(event) => setSelectedIndex(Number(event.target.value))}
         >
-          {TRACKS.map((track, index) => (
-            <option key={track.file} value={index}>
-              {track.title}
-            </option>
+          {COLLECTIONS.map(({ label, tracks }) => (
+            <optgroup key={label} label={label}>
+              {tracks.map((track) => (
+                <option key={track.file} value={TRACKS.indexOf(track)}>
+                  {track.title}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         <div className={styles.actions}>
@@ -191,6 +240,19 @@ export default function LoftListening() {
           <button type="button" disabled={!active} onClick={() => finish("idle")}>
             Stop
           </button>
+        </div>
+        <div className={styles.volumeRow}>
+          <label htmlFor="loft-volume">Music volume</label>
+          <input
+            id="loft-volume"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value={volume}
+            aria-valuetext={`${Math.round(volume * 100)}%`}
+            onChange={(event) => changeVolume(event.currentTarget.valueAsNumber)}
+          />
         </div>
         <p className={styles.status} role="status">
           {STATUS_TEXT[status]} <span>{shownTrack.title}</span>
