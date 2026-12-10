@@ -50,7 +50,12 @@ function clamp01(value: number) {
 
 export default function BlueHourExperience() {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const fadeFrameRef = useRef<number | null>(null);
+  const fadeRef = useRef<{
+    frame: number;
+    target: 0 | 1;
+    resolve: (completed: boolean) => void;
+  } | null>(null);
+  const fadeLevelRef = useRef(1);
   const operationRef = useRef(0);
   const playModeRef = useRef<PlayMode>(null);
   const currentTrackRef = useRef(0);
@@ -77,47 +82,51 @@ export default function BlueHourExperience() {
   const [playerExpanded, setPlayerExpanded] = useState(true);
 
   const cancelFade = useCallback(() => {
-    if (fadeFrameRef.current !== null) {
-      cancelAnimationFrame(fadeFrameRef.current);
-      fadeFrameRef.current = null;
-    }
+    const fade = fadeRef.current;
+    if (!fade) return;
+    fadeRef.current = null;
+    cancelAnimationFrame(fade.frame);
+    fade.resolve(false);
+  }, []);
+
+  const applyFadeLevel = useCallback((level: number) => {
+    fadeLevelRef.current = level;
+    if (audioRef.current) audioRef.current.volume = localVolumeRef.current * level;
   }, []);
 
   const fadeMusic = useCallback(
-    (target: number, durationMs: number, operation: number) => {
-      const audio = audioRef.current;
-      if (!audio) return Promise.resolve(false);
+    (target: 0 | 1, durationMs: number, operation: number) => {
+      if (!audioRef.current) return Promise.resolve(false);
 
       cancelFade();
-      const startVolume = audio.volume;
-      const endVolume = clamp01(target);
+      const startLevel = fadeLevelRef.current;
       const startedAt = performance.now();
 
       return new Promise<boolean>((resolve) => {
         const tick = (now: number) => {
+          if (fadeRef.current !== fade) return;
           if (operationRef.current !== operation) {
-            fadeFrameRef.current = null;
-            resolve(false);
+            cancelFade();
             return;
           }
 
           const progress = clamp01((now - startedAt) / durationMs);
           const eased = 1 - Math.pow(1 - progress, 3);
-          audio.volume =
-            startVolume + (endVolume - startVolume) * eased;
+          applyFadeLevel(startLevel + (target - startLevel) * eased);
 
           if (progress < 1) {
-            fadeFrameRef.current = requestAnimationFrame(tick);
+            fade.frame = requestAnimationFrame(tick);
           } else {
-            fadeFrameRef.current = null;
+            fadeRef.current = null;
             resolve(true);
           }
         };
 
-        fadeFrameRef.current = requestAnimationFrame(tick);
+        const fade = { frame: requestAnimationFrame(tick), target, resolve };
+        fadeRef.current = fade;
       });
     },
-    [cancelFade]
+    [applyFadeLevel, cancelFade]
   );
 
   const startTrack = useCallback(
@@ -138,7 +147,7 @@ export default function BlueHourExperience() {
       setStatusMessage(`Preparing ${TRACKS[trackIndex].title}.`);
 
       audio.pause();
-      audio.volume = continuous ? localVolumeRef.current : 0;
+      applyFadeLevel(continuous ? 1 : 0);
       audio.muted = !masterEnabledRef.current;
       audio.src = TRACKS[trackIndex].src;
       audio.load();
@@ -157,7 +166,7 @@ export default function BlueHourExperience() {
           setPlayerExpanded(false);
         }
         if (!continuous) {
-          await fadeMusic(localVolumeRef.current, 900, activeOperation);
+          await fadeMusic(1, 900, activeOperation);
         }
       } catch {
         if (operationRef.current !== activeOperation) return;
@@ -170,7 +179,7 @@ export default function BlueHourExperience() {
         releaseHotelAtmosphere(1.2);
       }
     },
-    [cancelFade, fadeMusic]
+    [applyFadeLevel, cancelFade, fadeMusic]
   );
 
   const switchTrack = useCallback(
@@ -220,7 +229,7 @@ export default function BlueHourExperience() {
         if (operationRef.current !== operation) return;
         setStatus("playing");
         setStatusMessage(`Now playing ${TRACKS[currentTrackRef.current].title}.`);
-        return fadeMusic(localVolumeRef.current, 350, operation);
+        return fadeMusic(1, 350, operation);
       })
       .catch(() => {
         if (operationRef.current !== operation) return;
@@ -267,7 +276,7 @@ export default function BlueHourExperience() {
       if (!completed || operationRef.current !== operation) return;
       audio.pause();
       audio.currentTime = 0;
-      audio.volume = localVolumeRef.current;
+      applyFadeLevel(1);
       setStatus("idle");
       setPerformanceVisible(false);
       setStatusMessage(
@@ -297,7 +306,7 @@ export default function BlueHourExperience() {
       audio.pause();
       audio.src = TRACKS[trackIndex].src;
       audio.load();
-      audio.volume = localVolumeRef.current;
+      applyFadeLevel(1);
       currentTrackRef.current = trackIndex;
       setCurrentTrack(trackIndex);
       setStatus("paused");
@@ -311,14 +320,14 @@ export default function BlueHourExperience() {
     const nextVolume = Number(event.target.value);
     localVolumeRef.current = nextVolume;
     setLocalVolume(nextVolume);
-    if (audioRef.current) audioRef.current.volume = nextVolume;
+    applyFadeLevel(fadeLevelRef.current);
   }
 
   const handleEnded = useCallback(() => {
     const finishedTrack = currentTrackRef.current;
     const completedMode = playModeRef.current;
-    // Stop clears the mode before its fade finishes. Ignore any late end event.
-    if (!completedMode || !audioRef.current?.ended) return;
+    // A fade-out already owns the next action, even if the track ends first.
+    if (!completedMode || !audioRef.current?.ended || fadeRef.current?.target === 0) return;
 
     if (completedMode === "all") {
       const nextTrack = (finishedTrack + 1) % TRACKS.length;
@@ -327,10 +336,12 @@ export default function BlueHourExperience() {
       return;
     }
 
+    cancelFade();
+    applyFadeLevel(1);
     playModeRef.current = null;
     setStatus("ended");
     setStatusMessage(`${TRACKS[finishedTrack].title} has ended.`);
-  }, [startTrack]);
+  }, [applyFadeLevel, cancelFade, startTrack]);
 
   const handleAudioError = useCallback(() => {
     if (!audioRef.current?.getAttribute("src")) return;

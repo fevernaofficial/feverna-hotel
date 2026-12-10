@@ -159,3 +159,105 @@ test("CSP reports a disallowed source without enforcing it", async () => {
     "window.regressionViolations.some(([mode, directive, uri]) => mode === 'report' && directive === 'script-src-elem' && uri === 'data')",
   ), "CSP violation report"));
 });
+
+const blueAudio = query("main audio");
+const blueVolume = query("#blue-hour-volume");
+const blueControl = (text) => byText("main section button", text);
+const setBlueVolume = `(slider, value) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(slider, value);
+  slider.dispatchEvent(new Event("input", { bubbles: true }));
+}`;
+const blueLevel = (level) => waitFor(async () =>
+  Math.abs(await browser.read(`${blueAudio}.volume`) - level) < 0.00001,
+  "Blue Hour volume " + level);
+
+test("Blue Hour volume changes take effect throughout the playback fade", async () => {
+  await viewport(1440, 900);
+  await open("/blue-hour");
+  assert.equal(await browser.read(`${blueVolume}.valueAsNumber`), 0.72);
+  await browser.read(`(() => {
+    const audio = ${blueAudio};
+    const slider = ${blueVolume};
+    const change = ${setBlueVolume};
+    const mute = () => document.querySelector('.atmosphere-toggle').click();
+    function sampleFade() {
+      if (audio.paused || audio.volume === 0) {
+        requestAnimationFrame(sampleFade);
+        return;
+      }
+      const samples = [];
+      setTimeout(mute, 330);
+      setTimeout(mute, 615);
+      for (const [ms, volume] of [[65, 0.31], [410, 0.87], [810, 0.46]]) {
+        setTimeout(() => {
+          const progress = audio.volume / slider.valueAsNumber;
+          change(slider, volume);
+          samples.push({ progress, expected: progress * volume, actual: audio.volume, muted: audio.muted });
+        }, ms);
+      }
+      setTimeout(() => { window.fadeSamples = { samples, final: audio.volume, selected: slider.valueAsNumber }; }, 1040);
+    }
+    audio.addEventListener('playing', sampleFade, { once: true });
+  })()`);
+  await browser.click(blueControl("Play Selected"));
+  const { samples, final, selected } = await waitFor(() => browser.read("window.fadeSamples"), "recorded Blue Hour fade");
+  assert.equal(samples.length, 3);
+  assert.deepEqual(samples.map((sample) => sample.muted), [false, true, false]);
+  for (const sample of samples) {
+    assert.ok(Math.abs(sample.actual - sample.expected) < 0.00001, JSON.stringify(sample));
+    assert.ok(sample.progress > 0 && sample.progress < 1, JSON.stringify(sample));
+  }
+  assert.equal(selected, 0.46);
+  assert.equal(final, selected);
+  assert.deepEqual(browser.errors, []);
+});
+
+test("Blue Hour playback changes cancel old fades and keep playlist repetition", async () => {
+  await open("/blue-hour");
+  const change = (volume) => browser.read(`(${setBlueVolume})(${blueVolume}, ${volume})`);
+  const playingTrack = (file) => waitFor(() => browser.read(`(() => {
+    const audio = ${blueAudio};
+    return !audio.paused && audio.readyState >= 2 && audio.currentSrc.endsWith(${JSON.stringify(file)}) && audio.volume > 0;
+  })()`), file);
+
+  await browser.click(blueControl("Play Selected"));
+  await playingTrack("still-awake-lounge.mp3");
+  await browser.click(blueControl("Pause"));
+  assert.equal(await browser.read(`${blueAudio}.paused`), true);
+  await browser.click(blueControl("Resume"));
+  await waitFor(() => browser.read(`Boolean(${blueControl("Pause")})`), "Blue Hour resumed");
+  await change(0.25);
+  await browser.click(query("label:has(input[name='blue-hour-track'][value='1'])"));
+  await playingTrack("the-spark-lounge.mp3");
+  await change(0.56);
+  await blueLevel(0.56);
+
+  await browser.click(blueControl("Play Selected"));
+  await playingTrack("the-spark-lounge.mp3");
+  await browser.click(blueControl("Stop"));
+  await change(0.34);
+  await waitFor(() => browser.read(`${blueAudio}.paused && ${blueAudio}.currentTime === 0 && ${blueControl("Stop")}.disabled`), "stop fade and reset");
+  await delay(300);
+  assert.equal(await browser.read(`${blueAudio}.volume`), 0.34);
+
+  await browser.click(blueControl("Play All · Repeat"));
+  await playingTrack("still-awake-lounge.mp3");
+  for (const track of ["the-spark-lounge.mp3", "beneath-her-tide-lounge.mp3", "still-awake-lounge.mp3"]) {
+    await browser.read(`${blueAudio}.currentTime = ${blueAudio}.duration - 0.12`);
+    await playingTrack(track);
+    assert.equal(await browser.read(`${blueAudio}.volume`), 0.34);
+    assert.match(await browser.read("document.querySelector('main section img').alt"), /smoky evening performance/);
+  }
+  await browser.click(query("label:has(input[name='blue-hour-track'][value='1'])"));
+  await playingTrack("the-spark-lounge.mp3");
+  await browser.read(`window.exitingBlueAudio = ${blueAudio}; undefined`);
+  await nav("Return to Skyline Lounge");
+  await heading("Skyline Lounge");
+  const exited = "window.exitingBlueAudio.paused && !window.exitingBlueAudio.hasAttribute('src') && !window.exitingBlueAudio.isConnected";
+  await waitFor(() => browser.read(exited), "Blue Hour audio released on exit");
+  const exitVolume = await browser.read("window.exitingBlueAudio.volume");
+  await delay(900);
+  assert.equal(await browser.read(exited), true);
+  assert.equal(await browser.read("window.exitingBlueAudio.volume"), exitVolume);
+  assert.deepEqual(browser.errors, []);
+});
