@@ -31,7 +31,7 @@ const COLLECTIONS = [
         file: "More Than Watchmen (Psalm 130).mp3",
       },
       {
-        title: "Deep Calls to Deep",
+        title: "Deep Calls to Deep (42)",
         file: "Deep Calls to Deep (Psalm 42).mp3",
       },
     ],
